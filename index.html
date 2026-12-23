@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>Alex e Helena</title>
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
+  <link id="favicon" rel="icon" type="image/png" href="" />
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #f4f4f5; --border: #e4e4e7;
+      --text-primary: #111111; --text-secondary: #52525b; --green: #15803d;
+      --safe-top: env(safe-area-inset-top, 16px); --safe-bottom: env(safe-area-inset-bottom, 14px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text-primary); padding-bottom: calc(92px + var(--safe-bottom)); }
+    
+    #login-screen { position: fixed; inset: 0; background: #fff; z-index: 999; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px; }
+    .login-box { max-width: 360px; width: 100%; margin: 0 auto; text-align: center; }
+    .login-title { font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 700; margin-bottom: 8px; }
+    .login-sub { font-size: 15px; color: var(--text-secondary); margin-bottom: 24px; }
+    .login-error { color: #dc2626; font-size: 13px; margin-top: 12px; display: none; line-height: 1.4; }
+
+    .tab-content { display: none; animation: fadeIn 0.18s ease; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .hero-container { position: relative; width: 100%; height: 350px; background: #18181b; overflow: hidden; }
+    .hero-img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 60%, rgba(0,0,0,0.35) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 24px 20px; color: #fff; }
+        .change-photo-btn { position: absolute; top: calc(14px + var(--safe-top)); right: 16px; z-index: 5; background: rgba(0,0,0,0.65); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 22px; padding: 8px 14px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .hero-date { font-size: 14px; color: rgba(255,255,255,0.9); margin-bottom: 4px; }
+    .hero-title { font-family: Georgia, "Times New Roman", serif; font-size: 34px; font-weight: 700; }
+
+    .section-box { padding: 22px 20px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 10px; }
+    .section-title-row { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 700; }
+    .section-subtitle { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+
+    .page-header { padding: calc(16px + var(--safe-top)) 20px 14px; border-bottom: 1px solid var(--border); background: #ffffff; position: sticky; top: 0; z-index: 10; }
+    .back-link { font-size: 14px; font-weight: 500; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; cursor: pointer; }
+    .page-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .page-title { display: flex; align-items: center; gap: 10px; font-size: 23px; font-weight: 700; }
+    /* Botões claros e visíveis */
+    .btn-action-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 20px; border: 1.5px solid var(--text-primary); background: var(--text-primary);
+      color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-action-outline {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px;
+      border-radius: 20px; border: 1.5px solid var(--border); background: #ffffff;
+      color: var(--text-primary); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .btn-delete-small {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+
+    .event-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .event-date-badge { min-width: 48px; text-align: center; background: var(--surface); padding: 6px 4px; border-radius: 10px; }
+    .event-day { font-size: 20px; font-weight: 700; line-height: 1.1; }
+    .event-month { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+    .event-info { flex: 1; }
+    .event-title { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+    .event-time { font-size: 13px; color: var(--text-secondary); }
+
+    .doc-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); cursor: pointer; gap: 10px; }
+    .doc-left { display: flex; align-items: center; gap: 12px; flex: 1; }
+    .doc-icon-box { width: 42px; height: 42px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--text-primary); flex-shrink: 0; }
+    .doc-name { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+    .doc-meta { font-size: 13px; color: var(--text-secondary); }
+
+    .market-form { display: flex; gap: 8px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .input-clean { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 12px; font-size: 15px; font-family: inherit; color: var(--text-primary); outline: none; }
+    .input-clean:focus { border-color: var(--text-primary); background: #fff; }
+    .market-name-input { flex: 1; min-width: 0; }
+    .market-qty-input { width: 64px; text-align: center; }
+    .btn-add-text { padding: 0 16px; height: 46px; border-radius: 10px; background: var(--text-primary); color: #fff; border: none; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    
+    .market-group-header { padding: 16px 20px 8px; display: flex; justify-content: space-between; align-items: center; }
+    .market-group-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .market-group-hint { font-size: 12px; color: var(--text-secondary); padding: 0 20px 8px; }
+    .market-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .market-item-left { display: flex; align-items: center; gap: 12px; }
+    .checkbox-circle { width: 24px; height: 24px; border-radius: 6px; border: 2px solid #a1a1aa; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .market-item-text { font-size: 16px; font-weight: 500; }
+    .market-item.checked .checkbox-circle { background: var(--text-primary); border-color: var(--text-primary); color: #fff; }
+    .market-item.checked .market-item-text { text-decoration: line-through; color: var(--text-secondary); }
+    .market-qty-badge { font-size: 13px; font-weight: 600; color: var(--text-primary); background: var(--surface); padding: 3px 10px; border-radius: 12px; }
+    .empty-state { text-align: center; padding: 36px 20px; color: var(--text-secondary); font-size: 15px; }
+    /* Sub-abas e Tags */
+    .sub-tabs { display: flex; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: #fff; }
+    .sub-tab-btn { flex: 1; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text-secondary); font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; }
+    .sub-tab-btn.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+    .filter-pills { display: flex; gap: 6px; padding: 12px 20px 4px; overflow-x: auto; }
+    .filter-pill { padding: 5px 12px; border-radius: 16px; border: 1px solid var(--border); background: #fff; color: var(--text-secondary); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .filter-pill.active { background: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+    .tag-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; background: var(--surface); color: var(--text-primary); border: 1px solid var(--border); margin-left: 6px; vertical-align: middle; }
+    .select-compact { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 0 10px; height: 46px; font-size: 13px; font-weight: 600; font-family: inherit; color: var(--text-primary); outline: none; }
+
+    .month-selector { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 8px; }
+    .month-btn { padding: 6px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .month-label { font-size: 17px; font-weight: 700; }
+    .finance-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px 20px 20px; }
+    .finance-card { background: var(--surface); padding: 16px; border-radius: 14px; border: 1px solid var(--border); }
+    .finance-card-label { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .finance-card-value { font-size: 21px; font-weight: 700; }
+    .bill-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); gap: 10px; }
+    .bill-status-btn { padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1.5px solid var(--border); background: #fff; cursor: pointer; }
+    .bill-status-btn.paid { background: #dcfce7; color: var(--green); border-color: #86efac; }
+    .btn-outline-center { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 20px auto; padding: 12px 22px; border-radius: 12px; border: 1.5px solid var(--text-primary); background: #fff; font-size: 15px; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+
+    /* Barra inferior maior e bem legível */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff;
+      border-top: 1.5px solid var(--border); display: flex; justify-content: space-around;
+      padding: 10px 2px calc(10px + var(--safe-bottom)); z-index: 50;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      background: none; border: none; color: var(--text-secondary);
+      font-size: 13px; font-weight: 600; cursor: pointer; width: 20%;
+    }
+    .nav-item.active { color: var(--text-primary); font-weight: 700; }
+    .nav-item.active svg { stroke-width: 2.5; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 500px; border-radius: 20px 20px 0 0; padding: 20px 20px calc(24px + var(--safe-bottom)); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .modal-title { font-size: 18px; font-weight: 700; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
+    .btn-primary-full { width: 100%; padding: 14px; border-radius: 12px; background: var(--text-primary); color: #fff; font-size: 16px; font-weight: 700; border: none; cursor: pointer; margin-top: 6px; }
+    .doc-viewer-frame { width: 100%; height: 65vh; border: none; border-radius: 12px; background: var(--surface); }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <div class="login-box">
+      <div class="login-title">Alex e Helena</div>
+      <div class="login-sub">Entre com o e-mail e senha do casal</div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <input type="email" id="login-email" class="input-clean" style="width:100%" placeholder="E-mail" required />
+        </div>
+        <div class="form-group">
+          <input type="password" id="login-password" class="input-clean" style="width:100%" placeholder="Senha" required />
+        </div>
+        <button type="submit" id="login-btn" class="btn-primary-full">Entrar no App</button>
+        <div id="login-error" class="login-error">E-mail ou senha incorretos.</div>
+      </form>
+    </div>
+  </div>
+
+          <div id="tab-inicio" class="tab-content active">
+    <div class="hero-container">
+      <img id="cover-image" class="hero-img" src="https://unsplash.com" alt="Alex e Helena" />
+      <input type="file" id="cover-file-input" accept="image/*" style="display:none" onchange="updateCoverPhoto(event)" />
+      <button type="button" class="change-photo-btn" style="background:#ffffff; color:#111111; border:none;" onclick="document.getElementById('cover-file-input').click()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span>Trocar foto</span>
+      </button>
+      <div class="hero-overlay">
+        <div class="hero-date" id="today-date">terça-feira, 22 de dezembro</div>
+        <h1 class="hero-title">Alex e Helena</h1>
+        <div id="relationship-counter" style="font-size: 14px; color: rgba(255,255,255,0.9); margin-top: 6px; font-weight: 500;"></div>
+        <div id="anniversary-banner" style="display:none; margin-top: 10px; background: #ffffff; color: #111111; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 700; width: fit-content;"></div>
+      </div>
+    </div>
+
+    <!-- 1. AGENDA NO INÍCIO -->
+    <div class="section-box" style="border-bottom: 8px solid var(--surface);">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Agenda</span>
+        </div>
+        <button class="btn-action-pill" onclick="openEventModal()">+ Novo</button>
+      </div>
+      <div class="section-subtitle">Próximos Compromissos</div>
+      <div id="home-events-list"></div>
+    </div>
+    <!-- META DE TREINOS NO INÍCIO -->
+    <div class="section-box" style="border-bottom: 8px solid var(--surface);">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2"/><path d="M6 4v2a6 6 0 1 0 12 0V4"/></svg>
+          <span id="workout-section-title">Meta de Treinos 2027</span>
+        </div>
+        <button class="btn-action-outline" onclick="openWorkoutGoalModal()">Editar metas</button>
+      </div>
+      <div class="finance-cards" style="padding: 4px 0 0;">
+        <div class="finance-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-weight:700; font-size:15px;">Helena</span>
+            <span style="font-size:12px; font-weight:700; color:var(--text-secondary);" id="helena-workout-pct">0%</span>
+          </div>
+          <div style="font-size:18px; font-weight:700; margin-bottom:8px;" id="helena-workout-count">0 / 200</div>
+          <div style="width:100%; height:8px; background:#e4e4e7; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+            <div id="helena-workout-bar" style="width:0%; height:100%; background:#111111; transition:width 0.3s;"></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-action-pill" style="flex:1; justify-content:center;" onclick="changeWorkout('helena', 1)">+1 Treino</button>
+            <button class="btn-delete-small" onclick="changeWorkout('helena', -1)">-1</button>
+          </div>
+        </div>
+
+        <div class="finance-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-weight:700; font-size:15px;">Alex</span>
+            <span style="font-size:12px; font-weight:700; color:var(--text-secondary);" id="alex-workout-pct">0%</span>
+          </div>
+          <div style="font-size:18px; font-weight:700; margin-bottom:8px;" id="alex-workout-count">0 / 200</div>
+          <div style="width:100%; height:8px; background:#e4e4e7; border-radius:99px; overflow:hidden; margin-bottom:12px;">
+            <div id="alex-workout-bar" style="width:0%; height:100%; background:#111111; transition:width 0.3s;"></div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-action-pill" style="flex:1; justify-content:center;" onclick="changeWorkout('alex', 1)">+1 Treino</button>
+            <button class="btn-delete-small" onclick="changeWorkout('alex', -1)">-1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. AFAZERES (TO-DO) NO INÍCIO -->
+    <div class="section-box" style="border-bottom: 8px solid var(--surface);">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Afazeres</span>
+        </div>
+        <button class="btn-action-outline" onclick="openAgendaSubTab('afazeres')">Ver tudo ›</button>
+      </div>
+      <form class="market-form" style="padding: 4px 0 14px; border:none;" onsubmit="addTodoFromHome(event)">
+        <input type="text" id="home-todo-input" class="input-clean market-name-input" placeholder="Nova tarefa..." required />
+        <select id="home-todo-tag" class="select-compact">
+          <option value="Helena">Helena</option>
+          <option value="Alex">Alex</option>
+        </select>
+        <button type="submit" class="btn-add-text">Add</button>
+      </form>
+      <div class="section-subtitle" id="home-todo-subtitle">Pendentes · 0</div>
+      <div id="home-todo-list"></div>
+    </div>
+
+    <!-- 3. MERCADO NO INÍCIO -->
+    <div class="section-box" style="border-bottom: 8px solid var(--surface);">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>Mercado</span>
+        </div>
+        <button class="btn-action-outline" onclick="openComprasSubTab('mercado')">Ver tudo ›</button>
+      </div>
+      <form class="market-form" style="padding: 4px 0 14px; border:none;" onsubmit="addMarketItemFromHome(event)">
+        <input type="text" id="home-market-input" class="input-clean market-name-input" placeholder="Item de mercado..." required />
+        <input type="text" id="home-market-qty" class="input-clean market-qty-input" placeholder="Qtd" />
+        <button type="submit" class="btn-add-text">Add</button>
+      </form>
+      <div class="section-subtitle" id="home-market-subtitle">Para Comprar · 0</div>
+      <div id="home-market-list"></div>
+    </div>
+
+    <!-- 4. COMPRAS GERAIS (CASA & PESSOAIS) NO INÍCIO -->
+    <div class="section-box" style="border-bottom: 8px solid var(--surface);">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Compras (Casa & Pessoais)</span>
+        </div>
+        <button class="btn-action-outline" onclick="openComprasSubTab('gerais')">Ver tudo ›</button>
+      </div>
+      <form class="market-form" style="padding: 4px 0 14px; border:none;" onsubmit="addGeneralShopFromHome(event)">
+        <input type="text" id="home-shop-input" class="input-clean market-name-input" placeholder="Ex: Dobradiça, chinelo..." required />
+        <select id="home-shop-tag" class="select-compact">
+          <option value="Casa">Casa</option>
+          <option value="Helena">Helena</option>
+          <option value="Alex">Alex</option>
+        </select>
+        <button type="submit" class="btn-add-text">Add</button>
+      </form>
+      <div class="section-subtitle" id="home-shop-subtitle">Para Comprar · 0</div>
+      <div id="home-shop-list"></div>
+    </div>
+
+    <!-- 5. FINANÇAS NO INÍCIO -->
+    <div class="section-box" style="border-bottom: 8px solid var(--surface);">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Finanças</span>
+        </div>
+        <button class="btn-action-pill" onclick="openBillModal()">+ Boleto</button>
+      </div>
+      <div class="finance-cards" style="padding: 4px 0 8px;">
+        <div class="finance-card">
+          <div class="finance-card-label">Em aberto (mês)</div>
+          <div class="finance-card-value" id="home-total-open">R$ 0,00</div>
+        </div>
+        <div class="finance-card">
+          <div class="finance-card-label">Total pago (mês)</div>
+          <div class="finance-card-value" id="home-total-paid">R$ 0,00</div>
+        </div>
+      </div>
+      <div class="finance-cards" style="padding: 0 0 12px;">
+        <div class="finance-card" style="background:#ffffff;">
+          <div class="finance-card-label">Pago por Helena</div>
+          <div class="finance-card-value" style="font-size:17px;" id="home-paid-helena">R$ 0,00</div>
+        </div>
+        <div class="finance-card" style="background:#ffffff;">
+          <div class="finance-card-label">Pago por Alex</div>
+          <div class="finance-card-value" style="font-size:17px;" id="home-paid-alex">R$ 0,00</div>
+        </div>
+      </div>
+      <div id="home-bills-list"></div>
+    </div>
+
+    <!-- 6. DOCUMENTOS NO INÍCIO -->
+    <div class="section-box">
+      <div class="section-header">
+        <div class="section-title-row">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Documentos</span>
+        </div>
+        <button class="btn-action-pill" onclick="openDocModal()">+ Documento</button>
+      </div>
+      <div class="section-subtitle">Acesso Rápido</div>
+      <div id="home-docs-list"></div>
+    </div>
+  </div>
+
+
+
+
+    <div id="tab-agenda" class="tab-content">
+    <div class="page-header">
+      <div class="back-link" onclick="switchTab('inicio')">‹ Voltar ao Início</div>
+      <div class="page-title-row">
+        <div class="page-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Agenda & Afazeres</span>
+        </div>
+        <button class="btn-action-pill" id="agenda-top-btn" onclick="openEventModal()">+ Compromisso</button>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" id="subtab-btn-compromissos" onclick="switchAgendaSubTab('compromissos')">Compromissos</button>
+      <button class="sub-tab-btn" id="subtab-btn-afazeres" onclick="switchAgendaSubTab('afazeres')">Afazeres (To-Do)</button>
+    </div>
+
+    <div id="agenda-view-compromissos" class="section-box">
+      <div class="section-subtitle">Todos os Compromissos</div>
+      <div id="full-events-list"></div>
+    </div>
+
+    <div id="agenda-view-afazeres" style="display:none;">
+      <form class="market-form" onsubmit="addTodoItem(event)">
+        <input type="text" id="todo-input" class="input-clean market-name-input" placeholder="Ex: Consertar dobradiça..." required />
+        <select id="todo-tag" class="select-compact">
+          <option value="Helena">Helena</option>
+          <option value="Alex">Alex</option>
+        </select>
+        <button type="submit" class="btn-add-text">Adicionar</button>
+      </form>
+
+      <div class="filter-pills" id="todo-filters">
+        <button class="filter-pill active" onclick="setTodoFilter('Todos', this)">Todos</button>
+        <button class="filter-pill" onclick="setTodoFilter('Helena', this)">Helena</button>
+        <button class="filter-pill" onclick="setTodoFilter('Alex', this)">Alex</button>
+      </div>
+
+      <div class="market-group-header">
+        <span class="market-group-title" id="todo-pending-count">Pendentes · 0</span>
+        <button class="btn-delete-small" onclick="clearDoneTodos()">Limpar feitos</button>
+      </div>
+      <div id="todo-pending-list"></div>
+
+      <div id="todo-done-section" style="display:none;">
+        <div class="market-group-header">
+          <span class="market-group-title" id="todo-done-count">Concluídos · 0</span>
+        </div>
+        <div id="todo-done-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-documentos" class="tab-content">
+    <div class="page-header">
+      <div class="back-link" onclick="switchTab('inicio')">‹ Voltar ao Início</div>
+      <div class="page-title-row">
+        <div class="page-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span>Documentos</span>
+        </div>
+        <button class="btn-action-pill" onclick="openDocModal()">+ Documento</button>
+      </div>
+    </div>
+    <div id="docs-list"></div>
+  </div>
+
+  <div id="tab-mercado" class="tab-content">
+    <div class="page-header">
+      <div class="back-link" onclick="switchTab('inicio')">‹ Voltar ao Início</div>
+      <div class="page-title-row">
+        <div class="page-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>Compras</span>
+        </div>
+        <button class="btn-action-outline" id="compras-clear-btn" onclick="clearCheckedMarket()">
+          <span>Limpar comprados</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab-btn active" id="subtab-btn-mercado" onclick="switchComprasSubTab('mercado')">Supermercado</button>
+      <button class="sub-tab-btn" id="subtab-btn-gerais" onclick="switchComprasSubTab('gerais')">Casa & Pessoais</button>
+    </div>
+
+    <!-- SUB-ABA 1: SUPERMERCADO -->
+    <div id="compras-view-mercado">
+      <form class="market-form" onsubmit="addMarketItem(event)">
+        <input type="text" id="market-input" class="input-clean market-name-input" placeholder="Ex: Banana, Leite..." required />
+        <input type="text" id="market-qty" class="input-clean market-qty-input" placeholder="Qtd" />
+        <button type="submit" class="btn-add-text">Adicionar</button>
+      </form>
+
+      <div class="market-group-header">
+        <span class="market-group-title" id="to-buy-count">Para Comprar · 0</span>
+      </div>
+      <div id="market-to-buy-list"></div>
+
+      <div id="market-bought-section" style="display:none;">
+        <div class="market-group-header">
+          <span class="market-group-title" id="bought-count">Comprados · 0</span>
+        </div>
+        <div class="market-group-hint">Toque no item para desmarcar ou clique em "Limpar comprados" no topo</div>
+        <div id="market-bought-list"></div>
+      </div>
+    </div>
+
+    <!-- SUB-ABA 2: CASA & PESSOAIS -->
+    <div id="compras-view-gerais" style="display:none;">
+      <form class="market-form" onsubmit="addGeneralShopItem(event)">
+        <input type="text" id="shop-input" class="input-clean market-name-input" placeholder="Ex: Divisor de gaveta, chinelo..." required />
+        <select id="shop-tag" class="select-compact">
+          <option value="Casa">Casa</option>
+          <option value="Helena">Helena</option>
+          <option value="Alex">Alex</option>
+        </select>
+        <button type="submit" class="btn-add-text">Adicionar</button>
+      </form>
+
+      <div class="filter-pills" id="shop-filters">
+        <button class="filter-pill active" onclick="setShopFilter('Todos', this)">Todos</button>
+        <button class="filter-pill" onclick="setShopFilter('Casa', this)">Casa</button>
+        <button class="filter-pill" onclick="setShopFilter('Helena', this)">Helena</button>
+        <button class="filter-pill" onclick="setShopFilter('Alex', this)">Alex</option>
+      </div>
+
+      <div class="market-group-header">
+        <span class="market-group-title" id="shop-to-buy-count">Para Comprar · 0</span>
+      </div>
+      <div id="shop-to-buy-list"></div>
+
+      <div id="shop-bought-section" style="display:none;">
+        <div class="market-group-header">
+          <span class="market-group-title" id="shop-bought-count">Comprados · 0</span>
+        </div>
+        <div id="shop-bought-list"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="tab-financas" class="tab-content">
+        <div class="page-header">
+      <div class="back-link" onclick="switchTab('inicio')">‹ Voltar ao Início</div>
+      <div class="page-title-row">
+        <div class="page-title">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          <span>Finanças</span>
+        </div>
+        <button class="btn-action-pill" onclick="openBillModal()">+ Boleto</button>
+      </div>
+    </div>
+
+    <div class="month-selector">
+      <button class="month-btn" onclick="changeMonth(-1)">‹ Anterior</button>
+      <span class="month-label" id="current-month-label">Dezembro de 2026</span>
+      <button class="month-btn" onclick="changeMonth(1)">Próximo ›</button>
+    </div>
+
+    <div class="finance-cards" style="padding-bottom: 8px;">
+      <div class="finance-card">
+        <div class="finance-card-label">Em aberto</div>
+        <div class="finance-card-value" id="total-open">R$ 0,00</div>
+      </div>
+      <div class="finance-card">
+        <div class="finance-card-label">Total pago</div>
+        <div class="finance-card-value" id="total-paid">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div class="finance-cards" style="padding-top: 0;">
+      <div class="finance-card" style="background:#ffffff;">
+        <div class="finance-card-label">Pago por Helena</div>
+        <div class="finance-card-value" style="font-size:17px;" id="paid-helena">R$ 0,00</div>
+      </div>
+      <div class="finance-card" style="background:#ffffff;">
+        <div class="finance-card-label">Pago por Alex</div>
+        <div class="finance-card-value" style="font-size:17px;" id="paid-alex">R$ 0,00</div>
+      </div>
+    </div>
+
+    <div id="bills-list"></div>
+
+        <button class="btn-outline-center" onclick="openBillModal()">+ Novo boleto</button>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="inicio" onclick="switchTab('inicio')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Início</span>
+    </button>
+    <button class="nav-item" data-tab="agenda" onclick="switchTab('agenda')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Agenda</span>
+    </button>
+    <button class="nav-item" data-tab="documentos" onclick="switchTab('documentos')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <span>Docs</span>
+    </button>
+    <button class="nav-item" data-tab="mercado" onclick="switchTab('mercado')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span>Compras</span>
+    </button>
+    <button class="nav-item" data-tab="financas" onclick="switchTab('financas')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span>Finanças</span>
+    </button>
+  </nav>
+   <div id="modal-agenda" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-agenda')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-agenda-title">Novo Compromisso</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-agenda')">Fechar ✕</button>
+      </div>
+      <form onsubmit="saveEventForm(event)">
+        <input type="hidden" id="ev-id" />
+        <div class="form-group">
+          <label class="form-label">Título</label>
+          <input type="text" id="ev-title" class="input-clean" style="width:100%" placeholder="Ex: Jantar, Dentista..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <select id="ev-owner" class="input-clean" style="width:100%">
+            <option value="Casal">Casal</option>
+            <option value="Helena">Helena</option>
+            <option value="Alex">Alex</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data</label>
+          <input type="date" id="ev-date" class="input-clean" style="width:100%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Horário</label>
+          <input type="time" id="ev-time" class="input-clean" style="width:100%" required />
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar na Agenda</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-doc" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-doc')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-doc-title">Adicionar Documento</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-doc')">Fechar ✕</button>
+      </div>
+      <form onsubmit="saveDocumentForm(event)">
+        <input type="hidden" id="doc-id" />
+        <div class="form-group">
+          <label class="form-label">Nome do Documento</label>
+          <input type="text" id="doc-name" class="input-clean" style="width:100%" placeholder="Ex: CNH Helena, Comprovante..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Titular</label>
+          <select id="doc-owner" class="input-clean" style="width:100%">
+            <option value="Helena">Helena</option>
+            <option value="Alex">Alex</option>
+            <option value="Casal">Casal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="doc-file-label">Arquivo (PDF ou Foto)</label>
+          <input type="file" id="doc-file" accept=".pdf,image/*" class="input-clean" style="width:100%" required />
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar Documento</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-view-doc" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-view-doc')">
+    <div class="modal-sheet" style="max-width:600px;">
+      <div class="modal-header">
+        <span class="modal-title" id="view-doc-title">Documento</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-view-doc')">Fechar ✕</button>
+      </div>
+      <div id="view-doc-container"></div>
+    </div>
+  </div>
+
+  <div id="modal-boleto" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-boleto')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-boleto-title">Novo Boleto / Conta</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-boleto')">Fechar ✕</button>
+      </div>
+      <form onsubmit="saveBillForm(event)">
+        <input type="hidden" id="bill-id" />
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" id="bill-title" class="input-clean" style="width:100%" placeholder="Ex: Energia, Internet..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pagador / Responsável</label>
+          <select id="bill-payer" class="input-clean" style="width:100%">
+            <option value="Helena">Helena</option>
+            <option value="Alex">Alex</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor (R$)</label>
+          <input type="number" step="0.01" id="bill-amount" class="input-clean" style="width:100%" placeholder="0,00" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vencimento (Dia)</label>
+          <input type="number" min="1" max="31" id="bill-day" class="input-clean" style="width:100%" placeholder="Ex: 15" required />
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar Conta</button>
+      </form>
+    </div>
+  </div>
+  <div id="modal-edit-todo" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-edit-todo')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">Editar Afazer</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-edit-todo')">Fechar ✕</button>
+      </div>
+      <form onsubmit="saveTodoEditForm(event)">
+        <input type="hidden" id="edit-todo-id" />
+        <div class="form-group">
+          <label class="form-label">Tarefa</label>
+          <input type="text" id="edit-todo-title" class="input-clean" style="width:100%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tag / Responsável</label>
+          <select id="edit-todo-tag" class="input-clean" style="width:100%">
+            <option value="Helena">Helena</option>
+            <option value="Alex">Alex</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar Alteração</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-edit-shop" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-edit-shop')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">Editar Item de Compra</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-edit-shop')">Fechar ✕</button>
+      </div>
+      <form onsubmit="saveShopEditForm(event)">
+        <input type="hidden" id="edit-shop-id" />
+        <div class="form-group">
+          <label class="form-label">Item</label>
+          <input type="text" id="edit-shop-name" class="input-clean" style="width:100%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Para quem / Destino</label>
+          <select id="edit-shop-tag" class="input-clean" style="width:100%">
+            <option value="Casa">Casa</option>
+            <option value="Helena">Helena</option>
+            <option value="Alex">Alex</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar Alteração</button>
+      </form>
+    </div>
+  </div>
+  <div id="modal-workout" class="modal-backdrop" onclick="closeModalOnBg(event, 'modal-workout')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <span class="modal-title">Configurar Meta de Treinos</span>
+        <button class="btn-delete-small" onclick="closeModal('modal-workout')">Fechar ✕</button>
+      </div>
+      <form onsubmit="saveWorkoutGoals(event)">
+        <div class="form-group">
+          <label class="form-label">Título da Meta</label>
+          <input type="text" id="workout-title-input" class="input-clean" style="width:100%" placeholder="Ex: Meta de Treinos 2027" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Meta da Helena (dias)</label>
+          <input type="number" min="1" id="helena-goal-input" class="input-clean" style="width:100%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Treinos atuais da Helena</label>
+          <input type="number" min="0" id="helena-current-input" class="input-clean" style="width:100%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Meta do Alex (dias)</label>
+          <input type="number" min="1" id="alex-goal-input" class="input-clean" style="width:100%" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Treinos atuais do Alex</label>
+          <input type="number" min="0" id="alex-current-input" class="input-clean" style="width:100%" required />
+        </div>
+        <button type="submit" class="btn-primary-full">Salvar Metas</button>
+      </form>
+    </div>
+  </div>
+
+
+  <script>
+    const API_KEY = "AIzaSyCIbwbldOK8tobE993W12BDBuhGkZBOKbw";
+    const PROJECT_ID = "app-alex-helena";
+    const AUTH_URL = "https://" + "identitytoolkit" + ".googleapis" + ".com/v1/accounts:signInWithPassword?key=" + API_KEY;
+    const TOKEN_URL = "https://" + "securetoken" + ".googleapis" + ".com/v1/token?key=" + API_KEY;
+    const DOC_URL = "https://" + "firestore" + ".googleapis" + ".com/v1/projects/" + PROJECT_ID + "/databases/(default)/documents/casal/alex_e_helena";
+
+    let idToken = localStorage.getItem("casal_token") || "";
+    let refreshToken = localStorage.getItem("casal_refresh") || "";
+
+    const options = { weekday: 'long', day: 'numeric', month: 'long' };
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('pt-BR', options);
+    (function updateRelationshipTimer() {
+      // Coloque aqui o ano em que vocês começaram a namorar (ex: 2022, 2023...)
+      const startYear = 2021;
+      const startMonth = 12; // Dezembro
+      const startDay = 29;
+
+      const now = new Date();
+      let years = now.getFullYear() - startYear;
+      let months = (now.getMonth() + 1) - startMonth;
+      let days = now.getDate() - startDay;
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const parts = [];
+      if (years > 0) parts.push(`${years} ${years === 1 ? 'ano' : 'anos'}`);
+      if (months > 0) parts.push(`${months} ${months === 1 ? 'mês' : 'meses'}`);
+      if (days > 0 || parts.length === 0) parts.push(`${days} ${days === 1 ? 'dia' : 'dias'}`);
+
+      document.getElementById('relationship-counter').textContent = parts.join(', ') + ' juntos';
+
+      const banner = document.getElementById('anniversary-banner');
+      if (now.getDate() === 29) {
+        banner.style.display = 'inline-block';
+        if (now.getMonth() + 1 === 12) {
+          banner.textContent = `✦ Feliz Aniversário de Namoro · ${years} ${years === 1 ? 'ano' : 'anos'}!`;
+        } else {
+          banner.textContent = `✦ Feliz dia 29 · Mais um mês juntos!`;
+        }
+      }
+    })();
+
+    let state = { cover: "", events: [], docs: [], market: [], generalShop: [], todos: [], bills: [] };
+    let todoFilter = "Todos";
+    let shopFilter = "Todos";
+    let selectedDate = new Date();
+    let syncTimer = null;
+    (function generateAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Fundo preto elegante
+      ctx.fillStyle = '#111111';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Moldura interna sutil
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(28, 28, 456, 456);
+
+      // Iniciais A & H em fonte serifada elegante
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 148px Georgia, "Times New Roman", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('A & H', 256, 264);
+
+      const iconData = canvas.toDataURL('image/png');
+      document.getElementById('apple-touch-icon').href = iconData;
+      document.getElementById('favicon').href = iconData;
+    })();
+
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const err = document.getElementById('login-error');
+      const btn = document.getElementById('login-btn');
+      err.style.display = 'none';
+      btn.textContent = 'Entrando...';
+
+      try {
+        const res = await fetch(AUTH_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || "Erro ao entrar");
+
+        idToken = data.idToken;
+        refreshToken = data.refreshToken;
+        localStorage.setItem("casal_token", idToken);
+        localStorage.setItem("casal_refresh", refreshToken);
+        startApp();
+      } catch (error) {
+        err.textContent = "Erro: " + error.message;
+        err.style.display = 'block';
+        btn.textContent = 'Entrar no App';
+      }
+    }
+
+    async function renewSession() {
+      if (!refreshToken) return false;
+      const res = await fetch(TOKEN_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "grant_type=refresh_token&refresh_token=" + refreshToken
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      idToken = data.id_token;
+      refreshToken = data.refresh_token;
+      localStorage.setItem("casal_token", idToken);
+      localStorage.setItem("casal_refresh", refreshToken);
+      return true;
+    }
+
+    async function loadFromCloud() {
+      if (!idToken) return;
+      let res = await fetch(DOC_URL, { headers: { Authorization: "Bearer " + idToken } });
+      if (res.status === 401 && await renewSession()) {
+        res = await fetch(DOC_URL, { headers: { Authorization: "Bearer " + idToken } });
+      }
+      if (res.status === 404) { await saveState(); return; }
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.fields?.payload?.stringValue) {
+        state = { ...state, ...JSON.parse(data.fields.payload.stringValue) };
+        renderAll();
+      }
+    }
+
+    async function saveState() {
+      renderAll();
+      if (!idToken) return;
+      const body = JSON.stringify({ fields: { payload: { stringValue: JSON.stringify(state) } } });
+      let res = await fetch(DOC_URL, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },
+        body
+      });
+      if (res.status === 401 && await renewSession()) {
+        res = await fetch(DOC_URL, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + idToken },
+          body
+        });
+      }
+      if (!res.ok) {
+        alert("Não foi possível salvar na nuvem (arquivo muito grande). Tente uma foto ou PDF menor.");
+      }
+    }
+
+    function startApp() {
+      document.getElementById('login-screen').style.display = 'none';
+      loadFromCloud();
+      if (syncTimer) clearInterval(syncTimer);
+      syncTimer = setInterval(loadFromCloud, 4000);
+    }
+
+    if (idToken) startApp();
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModalOnBg(e, id) { if (e.target.id === id) closeModal(id); }
+
+    function updateCoverPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const btnText = document.querySelector('.change-photo-btn span');
+      if (btnText) btnText.textContent = 'Salvando...';
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 700 / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          state.cover = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('cover-image').src = state.cover;
+          saveState().finally(() => {
+            if (btnText) btnText.textContent = 'Trocar foto';
+          });
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+        function openEventModal(id = null) {
+      const titleEl = document.getElementById('modal-agenda-title');
+      if (id) {
+        const ev = state.events.find(item => item.id === id);
+        if (!ev) return;
+        titleEl.textContent = 'Editar Compromisso';
+        document.getElementById('ev-id').value = ev.id;
+        document.getElementById('ev-title').value = ev.title;
+        document.getElementById('ev-owner').value = ev.owner || 'Casal';
+        document.getElementById('ev-date').value = ev.date;
+        document.getElementById('ev-time').value = ev.time;
+      } else {
+        titleEl.textContent = 'Novo Compromisso';
+        document.getElementById('ev-id').value = '';
+        document.getElementById('ev-title').value = '';
+        document.getElementById('ev-owner').value = 'Casal';
+        document.getElementById('ev-date').value = '';
+        document.getElementById('ev-time').value = '';
+      }
+      openModal('modal-agenda');
+    }
+
+    function saveEventForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('ev-id').value;
+      const data = {
+        title: document.getElementById('ev-title').value,
+        owner: document.getElementById('ev-owner').value,
+        date: document.getElementById('ev-date').value,
+        time: document.getElementById('ev-time').value
+      };
+      if (id) {
+        const idx = state.events.findIndex(ev => ev.id == id);
+        if (idx > -1) state.events[idx] = { ...state.events[idx], ...data };
+      } else {
+        state.events.push({ id: Date.now(), ...data });
+      }
+      closeModal('modal-agenda');
+      saveState();
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(ev => ev.id !== id);
+      saveState();
+    }
+
+    function renderEvents() {
+      const months = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+      const weekdays = ['dom','seg','ter','qua','qui','sex','sáb'];
+      const sorted = [...(state.events || [])].sort((a,b) => a.date.localeCompare(b.date));
+
+      const html = sorted.length ? sorted.map(ev => {
+        const [y, m, d] = ev.date.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        const ownerLabel = ev.owner || 'Casal';
+        return `
+          <div class="event-item">
+            <div class="event-date-badge">
+              <div class="event-day">${String(d).padStart(2,'0')}</div>
+              <div class="event-month">${months[m-1]}</div>
+            </div>
+            <div class="event-info">
+              <div class="event-title">${ev.title}</div>
+              <div class="event-time">${weekdays[dt.getDay()]} · ${ev.time} · <strong>${ownerLabel}</strong></div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-delete-small" onclick="openEventModal(${ev.id})">Editar</button>
+              <button class="btn-delete-small" onclick="deleteEvent(${ev.id})">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<div class="empty-state" style="padding:16px 0;">Nenhum compromisso agendado</div>';
+
+      document.getElementById('home-events-list').innerHTML = html;
+      document.getElementById('full-events-list').innerHTML = html;
+    }
+
+    function openDocModal(id = null) {
+      const titleEl = document.getElementById('modal-doc-title');
+      const fileInput = document.getElementById('doc-file');
+      const fileLabel = document.getElementById('doc-file-label');
+      if (id) {
+        const docItem = state.docs.find(d => d.id === id);
+        if (!docItem) return;
+        titleEl.textContent = 'Editar Documento';
+        document.getElementById('doc-id').value = docItem.id;
+        document.getElementById('doc-name').value = docItem.name;
+        document.getElementById('doc-owner').value = docItem.owner;
+        fileInput.required = false;
+        fileInput.value = '';
+        fileLabel.textContent = 'Trocar arquivo (opcional)';
+      } else {
+        titleEl.textContent = 'Adicionar Documento';
+        document.getElementById('doc-id').value = '';
+        document.getElementById('doc-name').value = '';
+        document.getElementById('doc-owner').value = 'Helena';
+        fileInput.required = true;
+        fileInput.value = '';
+        fileLabel.textContent = 'Arquivo (PDF ou Foto)';
+      }
+      openModal('modal-doc');
+    }
+
+    function saveDocumentForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('doc-id').value;
+      const name = document.getElementById('doc-name').value;
+      const owner = document.getElementById('doc-owner').value;
+      const file = document.getElementById('doc-file').files[0];
+
+      if (id && !file) {
+        const idx = state.docs.findIndex(d => d.id == id);
+        if (idx > -1) state.docs[idx] = { ...state.docs[idx], name, owner };
+        closeModal('modal-doc');
+        saveState();
+        return;
+      }
+
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const type = file.type.includes('pdf') ? 'PDF' : 'Imagem';
+        if (id) {
+          const idx = state.docs.findIndex(d => d.id == id);
+          if (idx > -1) state.docs[idx] = { ...state.docs[idx], name, owner, type, url: ev.target.result };
+        } else {
+          state.docs.push({ id: Date.now(), name, owner, type, url: ev.target.result });
+        }
+        closeModal('modal-doc');
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function viewDocument(id) {
+      const docItem = state.docs.find(d => d.id === id);
+      if (!docItem) return;
+      document.getElementById('view-doc-title').textContent = docItem.name;
+      const container = document.getElementById('view-doc-container');
+      if (docItem.type === 'PDF') {
+        container.innerHTML = `<iframe class="doc-viewer-frame" src="${docItem.url}"></iframe>`;
+      } else {
+        container.innerHTML = `<img src="${docItem.url}" style="width:100%; border-radius:12px; max-height:65vh; object-fit:contain;" />`;
+      }
+      openModal('modal-view-doc');
+    }
+
+    function deleteDocument(e, id) {
+      e.stopPropagation();
+      state.docs = state.docs.filter(d => d.id !== id);
+      saveState();
+    }
+
+    function renderDocs() {
+      const html = (state.docs || []).length ? state.docs.map(docItem => `
+        <div class="doc-item" style="padding-left:0; padding-right:0;" onclick="viewDocument(${docItem.id})">
+          <div class="doc-left">
+            <div class="doc-icon-box">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="doc-name">${docItem.name}</div>
+              <div class="doc-meta">${docItem.owner} · ${docItem.type}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-delete-small" onclick="event.stopPropagation(); openDocModal(${docItem.id})">Editar</button>
+            <button class="btn-delete-small" onclick="deleteDocument(event, ${docItem.id})">Excluir</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state" style="padding:16px 0;">Nenhum documento salvo ainda</div>';
+      document.getElementById('docs-list').innerHTML = html;
+      document.getElementById('home-docs-list').innerHTML = html;
+    }
+
+
+        function addMarketItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('market-input');
+      const qty = document.getElementById('market-qty');
+      state.market.unshift({
+        id: Date.now(),
+        name: input.value.trim(),
+        qty: qty.value.trim() || '1',
+        bought: false
+      });
+      input.value = '';
+      qty.value = '';
+      saveState();
+    }
+
+    function addMarketItemFromHome(e) {
+      e.preventDefault();
+      const input = document.getElementById('home-market-input');
+      const qty = document.getElementById('home-market-qty');
+      state.market.unshift({
+        id: Date.now(),
+        name: input.value.trim(),
+        qty: qty.value.trim() || '1',
+        bought: false
+      });
+      input.value = '';
+      qty.value = '';
+      saveState();
+    }
+
+    function toggleMarketItem(id) {
+      const item = state.market.find(i => i.id === id);
+      if (item) item.bought = !item.bought;
+      saveState();
+    }
+
+    function clearCheckedMarket() {
+      state.market = state.market.filter(i => !i.bought);
+      saveState();
+    }
+
+    function renderMarket() {
+      const list = state.market || [];
+      const toBuy = list.filter(i => !i.bought);
+      const bought = list.filter(i => i.bought);
+
+      document.getElementById('to-buy-count').textContent = `Para Comprar · ${toBuy.length}`;
+      document.getElementById('home-market-subtitle').textContent = `Para Comprar · ${toBuy.length}`;
+
+      const toBuyHtml = toBuy.length ? toBuy.map(item => `
+        <div class="market-item" style="padding-left:0; padding-right:0;" onclick="toggleMarketItem(${item.id})">
+          <div class="market-item-left">
+            <div class="checkbox-circle"></div>
+            <span class="market-item-text">${item.name}</span>
+          </div>
+          <span class="market-qty-badge">${item.qty}</span>
+        </div>
+      `).join('') : '<div class="empty-state" style="padding:16px 0;">Tudo comprado!</div>';
+
+      document.getElementById('market-to-buy-list').innerHTML = toBuyHtml;
+      document.getElementById('home-market-list').innerHTML = toBuyHtml;
+
+      const boughtSection = document.getElementById('market-bought-section');
+      if (bought.length) {
+        boughtSection.style.display = 'block';
+        document.getElementById('bought-count').textContent = `Comprados · ${bought.length}`;
+        document.getElementById('market-bought-list').innerHTML = bought.map(item => `
+          <div class="market-item checked" onclick="toggleMarketItem(${item.id})">
+            <div class="market-item-left">
+              <div class="checkbox-circle">✓</div>
+              <span class="market-item-text">${item.name}</span>
+            </div>
+            <span class="market-qty-badge">${item.qty}</span>
+          </div>
+        `).join('');
+      } else {
+        boughtSection.style.display = 'none';
+      }
+    }
+
+    function getMonthKey() {
+      return `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function changeMonth(delta) {
+      selectedDate.setMonth(selectedDate.getMonth() + delta);
+      renderFinances();
+    }
+
+    function openBillModal(id = null) {
+      const titleEl = document.getElementById('modal-boleto-title');
+      if (id) {
+        const b = state.bills.find(item => item.id === id);
+        if (!b) return;
+        titleEl.textContent = 'Editar Boleto / Conta';
+        document.getElementById('bill-id').value = b.id;
+        document.getElementById('bill-title').value = b.title;
+        document.getElementById('bill-payer').value = b.payer || 'Helena';
+        document.getElementById('bill-amount').value = b.amount;
+        document.getElementById('bill-day').value = b.day;
+      } else {
+        titleEl.textContent = 'Novo Boleto / Conta';
+        document.getElementById('bill-id').value = '';
+        document.getElementById('bill-title').value = '';
+        document.getElementById('bill-payer').value = 'Helena';
+        document.getElementById('bill-amount').value = '';
+        document.getElementById('bill-day').value = '';
+      }
+      openModal('modal-boleto');
+    }
+
+    function saveBillForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('bill-id').value;
+      const data = {
+        title: document.getElementById('bill-title').value,
+        payer: document.getElementById('bill-payer').value,
+        amount: parseFloat(document.getElementById('bill-amount').value),
+        day: document.getElementById('bill-day').value
+      };
+      if (id) {
+        const idx = state.bills.findIndex(b => b.id == id);
+        if (idx > -1) state.bills[idx] = { ...state.bills[idx], ...data };
+      } else {
+        state.bills.push({ id: Date.now(), monthKey: getMonthKey(), paid: false, ...data });
+      }
+      closeModal('modal-boleto');
+      saveState();
+    }
+
+    function toggleBillPaid(id) {
+      const bill = state.bills.find(b => b.id === id);
+      if (bill) bill.paid = !bill.paid;
+      saveState();
+    }
+
+    function deleteBill(id) {
+      state.bills = state.bills.filter(b => b.id !== id);
+      saveState();
+    }
+
+    function renderFinances() {
+      const monthNames = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+      document.getElementById('current-month-label').textContent = `${monthNames[selectedDate.getMonth()]} de ${selectedDate.getFullYear()}`;
+
+      const currentBills = (state.bills || []).filter(b => b.monthKey === getMonthKey());
+      const openTotal = currentBills.filter(b => !b.paid).reduce((acc, b) => acc + b.amount, 0);
+      const paidTotal = currentBills.filter(b => b.paid).reduce((acc, b) => acc + b.amount, 0);
+      const helenaTotal = currentBills.filter(b => b.paid && (b.payer || 'Helena') === 'Helena').reduce((acc, b) => acc + b.amount, 0);
+      const alexTotal = currentBills.filter(b => b.paid && b.payer === 'Alex').reduce((acc, b) => acc + b.amount, 0);
+
+      const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      document.getElementById('total-open').textContent = fmt(openTotal);
+      document.getElementById('total-paid').textContent = fmt(paidTotal);
+      document.getElementById('home-total-open').textContent = fmt(openTotal);
+      document.getElementById('home-total-paid').textContent = fmt(paidTotal);
+      document.getElementById('paid-helena').textContent = fmt(helenaTotal);
+      document.getElementById('paid-alex').textContent = fmt(alexTotal);
+      document.getElementById('home-paid-helena').textContent = fmt(helenaTotal);
+      document.getElementById('home-paid-alex').textContent = fmt(alexTotal);
+
+      const billsHtml = currentBills.length ? currentBills.map(b => `
+        <div class="bill-item" style="padding-left:0; padding-right:0;">
+          <div style="flex:1">
+            <div style="font-weight:600; font-size:16px;">${b.title}</div>
+            <div style="font-size:13px; color:var(--text-secondary);">Dia ${b.day} · ${fmt(b.amount)} · <strong>${b.payer || 'Helena'}</strong></div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="bill-status-btn ${b.paid ? 'paid' : ''}" onclick="toggleBillPaid(${b.id})">
+              ${b.paid ? '✓ Pago' : 'Pagar'}
+            </button>
+            <button class="btn-delete-small" onclick="openBillModal(${b.id})">Editar</button>
+            <button class="btn-delete-small" onclick="deleteBill(${b.id})">Excluir</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty-state" style="padding:16px 0;">Nenhum boleto neste mês</div>';
+
+      document.getElementById('bills-list').innerHTML = billsHtml;
+      document.getElementById('home-bills-list').innerHTML = billsHtml;
+    }
+
+        function switchAgendaSubTab(sub) {
+      document.getElementById('subtab-btn-compromissos').classList.toggle('active', sub === 'compromissos');
+      document.getElementById('subtab-btn-afazeres').classList.toggle('active', sub === 'afazeres');
+      document.getElementById('agenda-view-compromissos').style.display = sub === 'compromissos' ? 'block' : 'none';
+      document.getElementById('agenda-view-afazeres').style.display = sub === 'afazeres' ? 'block' : 'none';
+      document.getElementById('agenda-top-btn').style.display = sub === 'compromissos' ? 'inline-flex' : 'none';
+    }
+
+    function openAgendaSubTab(sub) {
+      switchTab('agenda');
+      switchAgendaSubTab(sub);
+    }
+
+    function switchComprasSubTab(sub) {
+      document.getElementById('subtab-btn-mercado').classList.toggle('active', sub === 'mercado');
+      document.getElementById('subtab-btn-gerais').classList.toggle('active', sub === 'gerais');
+      document.getElementById('compras-view-mercado').style.display = sub === 'mercado' ? 'block' : 'none';
+      document.getElementById('compras-view-gerais').style.display = sub === 'gerais' ? 'block' : 'none';
+      const clearBtn = document.getElementById('compras-clear-btn');
+      clearBtn.onclick = sub === 'mercado' ? clearCheckedMarket : clearBoughtGeneralShop;
+    }
+
+    function openComprasSubTab(sub) {
+      switchTab('mercado');
+      switchComprasSubTab(sub);
+    }
+
+    /* --- FUNÇÕES DE AFAZERES (TO-DO LIST) --- */
+    function addTodoItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('todo-input');
+      const tag = document.getElementById('todo-tag').value;
+      if (!state.todos) state.todos = [];
+      state.todos.unshift({ id: Date.now(), title: input.value.trim(), tag, done: false });
+      input.value = '';
+      saveState();
+    }
+
+    function addTodoFromHome(e) {
+      e.preventDefault();
+      const input = document.getElementById('home-todo-input');
+      const tag = document.getElementById('home-todo-tag').value;
+      if (!state.todos) state.todos = [];
+      state.todos.unshift({ id: Date.now(), title: input.value.trim(), tag, done: false });
+      input.value = '';
+      saveState();
+    }
+
+    function toggleTodoItem(id) {
+      const item = (state.todos || []).find(t => t.id === id);
+      if (item) item.done = !item.done;
+      saveState();
+    }
+
+    function clearDoneTodos() {
+      state.todos = (state.todos || []).filter(t => !t.done);
+      saveState();
+    }
+
+    function openEditTodoModal(e, id) {
+      e.stopPropagation();
+      const t = (state.todos || []).find(item => item.id === id);
+      if (!t) return;
+      document.getElementById('edit-todo-id').value = t.id;
+      document.getElementById('edit-todo-title').value = t.title;
+      document.getElementById('edit-todo-tag').value = t.tag || 'Casa';
+      openModal('modal-edit-todo');
+    }
+
+    function saveTodoEditForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-todo-id').value;
+      const idx = (state.todos || []).findIndex(t => t.id == id);
+      if (idx > -1) {
+        state.todos[idx].title = document.getElementById('edit-todo-title').value.trim();
+        state.todos[idx].tag = document.getElementById('edit-todo-tag').value;
+      }
+      closeModal('modal-edit-todo');
+      saveState();
+    }
+
+    function setTodoFilter(tag, btn) {
+      todoFilter = tag;
+      document.querySelectorAll('#todo-filters .filter-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const all = state.todos || [];
+      const pendingAll = all.filter(t => !t.done);
+      const filteredPending = todoFilter === 'Todos' ? pendingAll : pendingAll.filter(t => t.tag === todoFilter);
+      const filteredDone = all.filter(t => t.done && (todoFilter === 'Todos' || t.tag === todoFilter));
+
+      document.getElementById('home-todo-subtitle').textContent = `Pendentes · ${pendingAll.length}`;
+      document.getElementById('todo-pending-count').textContent = `Pendentes · ${filteredPending.length}`;
+
+      const renderRow = (t, isHome) => `
+        <div class="market-item ${t.done ? 'checked' : ''}" style="${isHome ? 'padding-left:0; padding-right:0;' : ''}" onclick="toggleTodoItem(${t.id})">
+          <div class="market-item-left" style="flex:1; min-width:0;">
+            <div class="checkbox-circle">${t.done ? '✓' : ''}</div>
+            <span class="market-item-text">${t.title}<span class="tag-badge">${t.tag || 'Casa'}</span></span>
+          </div>
+          <button class="btn-delete-small" onclick="openEditTodoModal(event, ${t.id})">Editar</button>
+        </div>
+      `;
+
+      document.getElementById('home-todo-list').innerHTML = pendingAll.length
+        ? pendingAll.map(t => renderRow(t, true)).join('')
+        : '<div class="empty-state" style="padding:16px 0;">Nenhum afazer pendente</div>';
+
+      document.getElementById('todo-pending-list').innerHTML = filteredPending.length
+        ? filteredPending.map(t => renderRow(t, false)).join('')
+        : '<div class="empty-state" style="padding:20px;">Tudo em dia por aqui!</div>';
+
+      const doneSec = document.getElementById('todo-done-section');
+      if (filteredDone.length) {
+        doneSec.style.display = 'block';
+        document.getElementById('todo-done-count').textContent = `Concluídos · ${filteredDone.length}`;
+        document.getElementById('todo-done-list').innerHTML = filteredDone.map(t => renderRow(t, false)).join('');
+      } else {
+        doneSec.style.display = 'none';
+      }
+    }
+
+    /* --- FUNÇÕES DE COMPRAS GERAIS (CASA & PESSOAIS) --- */
+    function addGeneralShopItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('shop-input');
+      const tag = document.getElementById('shop-tag').value;
+      if (!state.generalShop) state.generalShop = [];
+      state.generalShop.unshift({ id: Date.now(), name: input.value.trim(), tag, bought: false });
+      input.value = '';
+      saveState();
+    }
+
+    function addGeneralShopFromHome(e) {
+      e.preventDefault();
+      const input = document.getElementById('home-shop-input');
+      const tag = document.getElementById('home-shop-tag').value;
+      if (!state.generalShop) state.generalShop = [];
+      state.generalShop.unshift({ id: Date.now(), name: input.value.trim(), tag, bought: false });
+      input.value = '';
+      saveState();
+    }
+
+    function toggleGeneralShopItem(id) {
+      const item = (state.generalShop || []).find(i => i.id === id);
+      if (item) item.bought = !item.bought;
+      saveState();
+    }
+
+    function clearBoughtGeneralShop() {
+      state.generalShop = (state.generalShop || []).filter(i => !i.bought);
+      saveState();
+    }
+
+    function openEditShopModal(e, id) {
+      e.stopPropagation();
+      const item = (state.generalShop || []).find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('edit-shop-id').value = item.id;
+      document.getElementById('edit-shop-name').value = item.name;
+      document.getElementById('edit-shop-tag').value = item.tag || 'Casa';
+      openModal('modal-edit-shop');
+    }
+
+    function saveShopEditForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-shop-id').value;
+      const idx = (state.generalShop || []).findIndex(i => i.id == id);
+      if (idx > -1) {
+        state.generalShop[idx].name = document.getElementById('edit-shop-name').value.trim();
+        state.generalShop[idx].tag = document.getElementById('edit-shop-tag').value;
+      }
+      closeModal('modal-edit-shop');
+      saveState();
+    }
+
+    function setShopFilter(tag, btn) {
+      shopFilter = tag;
+      document.querySelectorAll('#shop-filters .filter-pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderGeneralShop();
+    }
+
+    function renderGeneralShop() {
+      const all = state.generalShop || [];
+      const toBuyAll = all.filter(i => !i.bought);
+      const filteredToBuy = shopFilter === 'Todos' ? toBuyAll : toBuyAll.filter(i => i.tag === shopFilter);
+      const filteredBought = all.filter(i => i.bought && (shopFilter === 'Todos' || i.tag === shopFilter));
+
+      document.getElementById('home-shop-subtitle').textContent = `Para Comprar · ${toBuyAll.length}`;
+      document.getElementById('shop-to-buy-count').textContent = `Para Comprar · ${filteredToBuy.length}`;
+
+      const renderRow = (item, isHome) => `
+        <div class="market-item ${item.bought ? 'checked' : ''}" style="${isHome ? 'padding-left:0; padding-right:0;' : ''}" onclick="toggleGeneralShopItem(${item.id})">
+          <div class="market-item-left" style="flex:1; min-width:0;">
+            <div class="checkbox-circle">${item.bought ? '✓' : ''}</div>
+            <span class="market-item-text">${item.name}<span class="tag-badge">${item.tag || 'Casa'}</span></span>
+          </div>
+          <button class="btn-delete-small" onclick="openEditShopModal(event, ${item.id})">Editar</button>
+        </div>
+      `;
+
+      document.getElementById('home-shop-list').innerHTML = toBuyAll.length
+        ? toBuyAll.map(i => renderRow(i, true)).join('')
+        : '<div class="empty-state" style="padding:16px 0;">Nenhum item pendente</div>';
+
+      document.getElementById('shop-to-buy-list').innerHTML = filteredToBuy.length
+        ? filteredToBuy.map(i => renderRow(i, false)).join('')
+        : '<div class="empty-state" style="padding:20px;">Nada pendente nessa categoria!</div>';
+
+      const boughtSec = document.getElementById('shop-bought-section');
+      if (filteredBought.length) {
+        boughtSec.style.display = 'block';
+        document.getElementById('shop-bought-count').textContent = `Comprados · ${filteredBought.length}`;
+        document.getElementById('shop-bought-list').innerHTML = filteredBought.map(i => renderRow(i, false)).join('');
+      } else {
+        boughtSec.style.display = 'none';
+              }
+    }
+
+        function changeWorkout(person, delta) {
+      if (!state.workouts) {
+        state.workouts = { title: "Meta de Treinos 2027", helena: 0, helenaGoal: 200, alex: 0, alexGoal: 200 };
+      }
+      state.workouts[person] = Math.max(0, (state.workouts[person] || 0) + delta);
+      saveState();
+    }
+
+    function openWorkoutGoalModal() {
+      const w = state.workouts || { title: "Meta de Treinos 2027", helena: 0, helenaGoal: 200, alex: 0, alexGoal: 200 };
+      document.getElementById('workout-title-input').value = w.title || "Meta de Treinos 2027";
+      document.getElementById('helena-goal-input').value = w.helenaGoal || 200;
+      document.getElementById('helena-current-input').value = w.helena || 0;
+      document.getElementById('alex-goal-input').value = w.alexGoal || 200;
+      document.getElementById('alex-current-input').value = w.alex || 0;
+      openModal('modal-workout');
+    }
+
+    function saveWorkoutGoals(e) {
+      e.preventDefault();
+      state.workouts = {
+        title: document.getElementById('workout-title-input').value.trim(),
+        helenaGoal: parseInt(document.getElementById('helena-goal-input').value) || 200,
+        helena: parseInt(document.getElementById('helena-current-input').value) || 0,
+        alexGoal: parseInt(document.getElementById('alex-goal-input').value) || 200,
+        alex: parseInt(document.getElementById('alex-current-input').value) || 0
+      };
+      closeModal('modal-workout');
+      saveState();
+    }
+
+    function renderWorkouts() {
+      const w = state.workouts || { title: "Meta de Treinos 2027", helena: 0, helenaGoal: 200, alex: 0, alexGoal: 200 };
+      document.getElementById('workout-section-title').textContent = w.title || "Meta de Treinos 2027";
+
+      const hCur = w.helena || 0, hGoal = w.helenaGoal || 200;
+      const hPct = Math.min(100, Math.round((hCur / hGoal) * 100));
+      document.getElementById('helena-workout-count').textContent = `${hCur} / ${hGoal}`;
+      document.getElementById('helena-workout-pct').textContent = `${hPct}%`;
+      document.getElementById('helena-workout-bar').style.width = `${hPct}%`;
+
+      const aCur = w.alex || 0, aGoal = w.alexGoal || 200;
+      const aPct = Math.min(100, Math.round((aCur / aGoal) * 100));
+      document.getElementById('alex-workout-count').textContent = `${aCur} / ${aGoal}`;
+      document.getElementById('alex-workout-pct').textContent = `${aPct}%`;
+      document.getElementById('alex-workout-bar').style.width = `${aPct}%`;
+    }
+
+    function renderAll() {
+      if (state.cover) document.getElementById('cover-image').src = state.cover;
+      renderEvents();
+      renderWorkouts();
+      renderTodos();
+      renderDocs();
+      renderMarket();
+      renderGeneralShop();
+      renderFinances();
+    }
+  </script>
+</body>
+</html>
+
